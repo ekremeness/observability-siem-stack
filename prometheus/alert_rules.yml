@@ -1,0 +1,26 @@
+groups:
+  - name: devops_and_security_alerts
+    rules:
+      - alert: ApiServisiCoktu
+        expr: up{job="fastapi-app"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "KRITIK: FastAPI servisi yanit vermiyor!"
+
+      - alert: SunucuHatasi5xx
+        expr: increase(http_requests_total{status="5xx"}[2m]) > 0
+        for: 5s
+        labels:
+          severity: warning
+        annotations:
+          summary: "UYARI: Son 2 dakikada 5xx sunucu hatasi olustu!"
+
+      - alert: YetkisizAdminErisimi
+        expr: increase(http_requests_total{handler="/admin", status="4xx"}[2m]) >= 3
+        for: 5s
+        labels:
+          severity: security
+        annotations:
+          summary: "GUVENLIK (SIEM): /admin adresine coklu yetkisiz erisim (401) tespit edildi!"
